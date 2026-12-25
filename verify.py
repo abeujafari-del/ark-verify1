@@ -1,0 +1,61 @@
+import asyncio
+import discord
+from discord.ext import commands
+from fastapi import FastAPI, Header, HTTPException
+import uvicorn
+
+BOT_TOKEN = "os.environ"
+API_KEY = "os.environ"
+
+# discord usernames (lowercase) that pressed Verify
+verified = set()
+
+intents = discord.Intents.default()
+intents.message_content = True
+bot = commands.Bot(command_prefix="!", intents=intents)
+
+
+class VerifyView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)
+
+    @discord.ui.button(label="Verify", style=discord.ButtonStyle.success, custom_id="verify_btn")
+    async def verify(self, interaction: discord.Interaction, button: discord.ui.Button):
+        name = interaction.user.name.lower()
+        verified.add(name)
+        await interaction.response.send_message(
+            f"You are verified as **{name}**. You can enter the game now.",
+            ephemeral=True,
+        )
+
+
+@bot.event
+async def on_ready():
+    bot.add_view(VerifyView())
+    print("Bot ready as", bot.user)
+
+
+@bot.command()
+@commands.has_permissions(administrator=True)
+async def setupverify(ctx):
+    await ctx.send("Click the button to verify.", view=VerifyView())
+
+
+# ---------- API that the game calls ----------
+app = FastAPI()
+
+
+@app.get("/check/{name}")
+async def check(name: str, x_api_key: str = Header(None)):
+    if x_api_key != API_KEY:
+        raise HTTPException(status_code=403, detail="forbidden")
+    return {"verified": name.lower() in verified}
+
+
+async def main():
+    config = uvicorn.Config(app, host="0.0.0.0", port=8000, log_level="info")
+    server = uvicorn.Server(config)
+    await asyncio.gather(server.serve(), bot.start("os.environ"))
+
+
+asyncio.run(main())
