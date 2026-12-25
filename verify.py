@@ -52,6 +52,11 @@ async def check(name: str, x_api_key: str = Header(None)):
         raise HTTPException(status_code=403, detail="forbidden")
     return {"verified": name.lower() in verified}
 
+@app.get("/auth/discord/start")
+async def discord_start():
+    # Add logic to redirect to Discord here
+    return {"message": "Redirecting to Discord..."}
+
 
 async def main():
     config = uvicorn.Config(app, host="0.0.0.0", port=8000, log_level="info")
