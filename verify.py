@@ -56,7 +56,7 @@ async def check(name: str, x_api_key: str = Header(None)):
 async def main():
     config = uvicorn.Config(app, host="0.0.0.0", port=8000, log_level="info")
     server = uvicorn.Server(config)
-    await asyncio.gather(server.serve(), bot.start("BOT_TOKEN"))
+    await asyncio.gather(server.serve(), bot.start(BOT_TOKEN))
 
 
 asyncio.run(main())
