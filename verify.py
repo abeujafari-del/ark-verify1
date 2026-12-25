@@ -52,10 +52,11 @@ async def check(name: str, x_api_key: str = Header(None)):
         raise HTTPException(status_code=403, detail="forbidden")
     return {"verified": name.lower() in verified}
 
+from fastapi.responses import RedirectResponse
+
 @app.get("/auth/discord/start")
 async def discord_start():
-    # Add logic to redirect to Discord here
-    return {"message": "Redirecting to Discord..."}
+    return RedirectResponse(url="https://discord.gg/uNdrganRT")
 
 
 async def main():
