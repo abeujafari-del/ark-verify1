@@ -1,11 +1,12 @@
+import os
 import asyncio
 import discord
 from discord.ext import commands
 from fastapi import FastAPI, Header, HTTPException
 import uvicorn
 
-BOT_TOKEN = "os.environ"
-API_KEY = "os.environ"
+BOT_TOKEN = os.environ ["BOT_TOKEN"]
+API_KEY = os.environ ["API_KEY"]
 
 # discord usernames (lowercase) that pressed Verify
 verified = set()
@@ -55,7 +56,7 @@ async def check(name: str, x_api_key: str = Header(None)):
 async def main():
     config = uvicorn.Config(app, host="0.0.0.0", port=8000, log_level="info")
     server = uvicorn.Server(config)
-    await asyncio.gather(server.serve(), bot.start("os.environ"))
+    await asyncio.gather(server.serve(), bot.start("BOT_TOKEN"))
 
 
 asyncio.run(main())
