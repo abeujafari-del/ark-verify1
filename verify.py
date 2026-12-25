@@ -1,15 +1,29 @@
 import os
+import json
 import asyncio
 import discord
 from discord.ext import commands
 from fastapi import FastAPI, Header, HTTPException
 import uvicorn
 
-BOT_TOKEN = os.environ ["BOT_TOKEN"]
-API_KEY = os.environ ["API_KEY"]
+BOT_TOKEN = os.environ["BOT_TOKEN"]
+API_KEY = os.environ["API_KEY"]
+
+VERIFIED_FILE = "verified.json"
+
+def load_verified():
+    try:
+        with open(VERIFIED_FILE, "r") as f:
+            return set(json.load(f))
+    except FileNotFoundError:
+        return set()
+
+def save_verified():
+    with open(VERIFIED_FILE, "w") as f:
+        json.dump(list(verified), f)
 
 # discord usernames (lowercase) that pressed Verify
-verified = set()
+verified = load_verified()
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -24,6 +38,7 @@ class VerifyView(discord.ui.View):
     async def verify(self, interaction: discord.Interaction, button: discord.ui.Button):
         name = interaction.user.name.lower()
         verified.add(name)
+        save_verified()
         await interaction.response.send_message(
             f"You are verified as **{name}**. You can enter the game now.",
             ephemeral=True,
@@ -42,7 +57,6 @@ async def setupverify(ctx):
     await ctx.send("Click the button to verify.", view=VerifyView())
 
 
-# ---------- API that the game calls ----------
 app = FastAPI()
 
 
@@ -51,6 +65,7 @@ async def check(name: str, x_api_key: str = Header(None)):
     if x_api_key != API_KEY:
         raise HTTPException(status_code=403, detail="forbidden")
     return {"verified": name.lower() in verified}
+
 
 from fastapi.responses import RedirectResponse
 
