@@ -27,6 +27,7 @@ REDIRECT_URI = BASE_URL + "/auth/discord/callback"
 
 SESSION_SECONDS = 30 * 24 * 3600
 VERIFIED_FILE = "verified.json"
+ADMIN_IDS = set(os.environ.get("ADMIN_IDS", "").split(","))
 
 states = {} # state -> expiry
 tickets = {} # ticket -> (user, expiry)
@@ -148,7 +149,7 @@ async def discord_callback(code: str = None, state: str = None):
         "id": info["id"],
         "name": info.get("global_name") or info["username"],
         "avatar": info.get("avatar") or "",
-        "isAdmin": False,
+        "isAdmin": info["id"] in ADMIN_IDS,
         "godConsole": False,
     }
     ticket = secrets.token_urlsafe(32)
